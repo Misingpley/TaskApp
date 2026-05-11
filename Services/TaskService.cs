@@ -1,4 +1,5 @@
 using TaskApp.Data;
+using TaskApp.Dtos;
 using TaskApp.Models;
 
 namespace TaskApp.Services
@@ -12,24 +13,71 @@ namespace TaskApp.Services
             _context = context;
         }
 
-        public List<TaskItem> GetAll()
+        public List<TaskItemDto> GetAll()
         {
-            return _context.Tasks.ToList();
+            return _context.Tasks
+                .OrderBy(task => task.Id)
+                .Select(task => ToDto(task))
+                .ToList();
         }
 
-        public TaskItem GetById(int id)
+        public TaskItemDto? GetById(int id)
         {
-            return _context.Tasks.Find(id);
+            var task = _context.Tasks.Find(id);
+
+            return task is null ? null : ToDto(task);
         }
 
-        public TaskItem Create(TaskItem task)
+        public TaskItemDto Create(CreateTaskItemDto dto)
         {
-            task.CreatedAt = DateTime.Now;
+            var task = new TaskItem
+            {
+                Title = dto.Title.Trim(),
+                IsDone = false,
+                CreatedAt = DateTime.UtcNow
+            };
 
             _context.Tasks.Add(task);
             _context.SaveChanges();
 
-            return task;
+            return ToDto(task);
+        }
+
+        public TaskItemDto? Update(int id, UpdateTaskItemDto dto)
+        {
+            var task = _context.Tasks.Find(id);
+
+            if (task is null)
+            {
+                return null;
+            }
+
+            task.Title = dto.Title.Trim();
+            task.IsDone = dto.IsDone;
+
+            _context.SaveChanges();
+
+            return ToDto(task);
+}
+
+        public bool Delete(int id)
+        {
+            var task = _context.Tasks.Find(id);
+
+            if (task is null)
+            {
+                return false;
+            }
+
+            _context.Tasks.Remove(task);
+            _context.SaveChanges();
+
+            return true;
+        }
+
+        private static TaskItemDto ToDto(TaskItem task)
+        {
+            return new TaskItemDto(task.Id, task.Title, task.IsDone, task.CreatedAt);
         }
     }
 }

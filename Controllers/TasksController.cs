@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using TaskApp.Models;
+using TaskApp.Dtos;
 using TaskApp.Services;
 
 namespace TaskApp.Controllers
@@ -21,26 +21,76 @@ namespace TaskApp.Controllers
             return Ok(_service.GetAll());
         }
 
-        [HttpGet("{id}")]
+        [HttpGet("{id:int}")]
         public IActionResult Get(int id)
         {
+            if (id <= 0)
+            {
+                return BadRequest("Task id must be greater than zero.");
+            }
+
             var task = _service.GetById(id);
 
-            if (task == null)
+            if (task is null)
+            {
                 return NotFound();
+            }
 
             return Ok(task);
         }
 
         [HttpPost]
-        public IActionResult Create(TaskItem task)
+        public IActionResult Create([FromBody] CreateTaskItemDto dto)
         {
-            if (task == null)
-                return BadRequest();
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
 
-            var created = _service.Create(task);
+            var created = _service.Create(dto);
 
-            return Created("", created);
+            return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+        }
+
+        [HttpPut("{id:int}")]
+        public IActionResult Update(int id, [FromBody] UpdateTaskItemDto dto)
+        {
+            if (id <= 0)
+            {
+                return BadRequest("Task id must be greater than zero.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var updated = _service.Update(id, dto);
+
+            if (updated is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(updated);
+        }
+
+        [HttpDelete("{id:int}")]
+        public IActionResult Delete(int id)
+        {
+            if (id <= 0)
+            {
+                return BadRequest("Task id must be greater than zero.");
+            }
+
+            var deleted = _service.Delete(id);
+
+            if (!deleted)
+            {
+                return NotFound();
+            }
+
+            return NoContent();
         }
     }
 }
