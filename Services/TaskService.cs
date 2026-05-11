@@ -43,6 +43,23 @@ namespace TaskApp.Services
             return ToDto(task);
         }
 
+        public TaskItemDto? Update(int id, UpdateTaskItemDto dto)
+        {
+            var task = _context.Tasks.Find(id);
+
+            if (task is null)
+            {
+                return null;
+            }
+
+            task.Title = dto.Title.Trim();
+            task.IsDone = dto.IsDone;
+
+            _context.SaveChanges();
+
+            return ToDto(task);
+}
+
         public bool Delete(int id)
         {
             var task = _context.Tasks.Find(id);

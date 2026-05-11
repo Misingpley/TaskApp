@@ -52,6 +52,29 @@ namespace TaskApp.Controllers
             return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
         }
 
+        [HttpPut("{id:int}")]
+        public IActionResult Update(int id, [FromBody] UpdateTaskItemDto dto)
+        {
+            if (id <= 0)
+            {
+                return BadRequest("Task id must be greater than zero.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var updated = _service.Update(id, dto);
+
+            if (updated is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(updated);
+        }
+
         [HttpDelete("{id:int}")]
         public IActionResult Delete(int id)
         {

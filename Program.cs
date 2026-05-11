@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TaskApp.Data;
 using TaskApp.Services;
+using TaskApp.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddScoped<TaskService>();
@@ -17,6 +18,7 @@ var app = builder.Build();
 
 app.UseSwagger();
 app.UseSwaggerUI();
+app.UseMiddleware<RequestLoggingMiddleware>();
 
 app.UseAuthorization();
 
