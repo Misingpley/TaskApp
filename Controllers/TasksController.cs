@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using TaskApp.Models;
-using TaskApp.Services;
+using TaskApp.Application.Dtos;
+using TaskApp.Application.Interfaces;
 
 namespace TaskApp.Controllers
 {
@@ -8,39 +8,96 @@ namespace TaskApp.Controllers
     [Route("api/[controller]")]
     public class TasksController : ControllerBase
     {
-        private readonly TaskService _service;
+        private readonly ITaskService _service;
 
-        public TasksController(TaskService service)
+        public TasksController(ITaskService service)
         {
             _service = service;
         }
 
         [HttpGet]
-        public IActionResult GetAll()
+        public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
         {
-            return Ok(_service.GetAll());
+            var tasks = await _service.GetAllAsync(cancellationToken);
+
+            return Ok(tasks);
         }
 
-        [HttpGet("{id}")]
-        public IActionResult Get(int id)
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> Get(int id, CancellationToken cancellationToken)
         {
-            var task = _service.GetById(id);
+            if (id <= 0)
+            {
+                return BadRequest("Task id must be greater than zero.");
+            }
 
-            if (task == null)
+            var task = await _service.GetByIdAsync(id, cancellationToken);
+
+            if (task is null)
+            {
                 return NotFound();
+            }
 
             return Ok(task);
         }
 
         [HttpPost]
-        public IActionResult Create(TaskItem task)
+        public async Task<IActionResult> Create(
+            [FromBody] CreateTaskItemDto dto,
+            CancellationToken cancellationToken)
         {
-            if (task == null)
-                return BadRequest();
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
 
-            var created = _service.Create(task);
+            var created = await _service.CreateAsync(dto, cancellationToken);
 
-            return Created("", created);
+            return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+        }
+
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> Update(
+            int id,
+            [FromBody] UpdateTaskItemDto dto,
+            CancellationToken cancellationToken)
+        {
+            if (id <= 0)
+            {
+                return BadRequest("Task id must be greater than zero.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var updated = await _service.UpdateAsync(id, dto, cancellationToken);
+
+            if (updated is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(updated);
+        }
+
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+        {
+            if (id <= 0)
+            {
+                return BadRequest("Task id must be greater than zero.");
+            }
+
+            var deleted = await _service.DeleteAsync(id, cancellationToken);
+
+            if (!deleted)
+            {
+                return NotFound();
+            }
+
+            return NoContent();
         }
     }
 }
