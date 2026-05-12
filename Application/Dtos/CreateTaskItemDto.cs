@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace TaskApp.Dtos
+namespace TaskApp.Application.Dtos
 {
     public class CreateTaskItemDto
     {
