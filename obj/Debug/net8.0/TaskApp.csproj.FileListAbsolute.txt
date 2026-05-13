@@ -160,3 +160,6 @@ C:\Users\misin\Desktop\TaskApp\bin\Debug\net8.0\runtimes\win-arm\native\e_sqlite
 C:\Users\misin\Desktop\TaskApp\bin\Debug\net8.0\runtimes\win-arm64\native\e_sqlite3.dll
 C:\Users\misin\Desktop\TaskApp\bin\Debug\net8.0\runtimes\win-x64\native\e_sqlite3.dll
 C:\Users\misin\Desktop\TaskApp\bin\Debug\net8.0\runtimes\win-x86\native\e_sqlite3.dll
+C:\Users\misin\Desktop\TaskApp\obj\Debug\net8.0\TaskApp.sourcelink.json
+C:\Users\misin\Desktop\TaskApp\bin\Debug\net8.0\AutoMapper.dll
+C:\Users\misin\Desktop\TaskApp\bin\Debug\net8.0\AutoMapper.Extensions.Microsoft.DependencyInjection.dll
