@@ -2,6 +2,7 @@ using AutoMapper;
 using TaskApp.Application.Dtos;
 using TaskApp.Application.Interfaces;
 using TaskApp.Domain.Entities;
+using TaskApp.Application.Exceptions;
 
 namespace TaskApp.Application.Services
 {
@@ -32,6 +33,7 @@ namespace TaskApp.Application.Services
 
         public async Task<TaskItemDto> CreateAsync(CreateTaskItemDto dto, CancellationToken cancellationToken)
         {
+            EnsureValidTitle(dto.Title);
             var task = _mapper.Map<TaskItem>(dto);
 
             await _repository.AddAsync(task, cancellationToken);
@@ -45,6 +47,8 @@ namespace TaskApp.Application.Services
             UpdateTaskItemDto dto,
             CancellationToken cancellationToken)
         {
+            EnsureValidId(id);
+            EnsureValidTitle(dto.Title);
             var task = await _repository.GetByIdAsync(id, cancellationToken);
 
             if (task is null)
@@ -60,6 +64,7 @@ namespace TaskApp.Application.Services
 
         public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
         {
+            EnsureValidId(id);
             var task = await _repository.GetByIdAsync(id, cancellationToken);
 
             if (task is null)
@@ -72,5 +77,37 @@ namespace TaskApp.Application.Services
 
             return true;
         }
+
+        private static void EnsureValidId(int id)
+{
+    if (id <= 0)
+    {
+        throw new ArgumentException("Task id must be greater than zero.");
+    }
+}
+
+        private static void EnsureValidTitle(string title)
+        {
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                throw new ArgumentException("Task title is required.");
+            }
+
+            if (title.Contains("forbidden", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new BusinessRuleException("Task title contains forbidden business state.");
+            }
+
+            if (title.Contains("fail-db", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("Simulated data access failure while saving a task.");
+            }
+        }
+        public Task SimulateDataAccessErrorAsync(CancellationToken cancellationToken)
+{
+    throw new InvalidOperationException("Simulated data access failure while reading tasks.");
+}
+
+
     }
 }

@@ -1,4 +1,5 @@
 using TaskApp.Application.Dtos;
+using TaskApp.Application.Exceptions;
 
 namespace TaskApp.Application.Interfaces
 {
@@ -13,5 +14,7 @@ namespace TaskApp.Application.Interfaces
         Task<TaskItemDto?> UpdateAsync(int id, UpdateTaskItemDto dto, CancellationToken cancellationToken);
 
         Task<bool> DeleteAsync(int id, CancellationToken cancellationToken);
+
+        Task SimulateDataAccessErrorAsync(CancellationToken cancellationToken);
     }
 }

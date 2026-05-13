@@ -99,5 +99,12 @@ namespace TaskApp.Controllers
 
             return NoContent();
         }
+     [HttpGet("simulate-data-error")]
+        public async Task<IActionResult> SimulateDataAccessError(CancellationToken cancellationToken)
+        {
+            await _service.SimulateDataAccessErrorAsync(cancellationToken);
+
+            return Ok();
+        }
     }
 }
